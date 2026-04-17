@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+const translations = {
+  en: {
+    tagline: "Professional Cleaning for Homes, Airbnbs, Offices & Post-Construction",
+    about: "Andara Group is a professional cleaning company based in New Westminster, serving all Vancouver and surrounding areas.",
+    mission: "Our mission is to provide reliable, high-quality cleaning services that create healthier, safer and more beautiful spaces.",
+    vision: "Our vision is to become the most trusted cleaning company in British Columbia through excellence and customer satisfaction.",
+    services: "Services",
+    quote: "Get Quote Instantly",
+    form: "Client Request Form",
+    booking: "Book a Service",
+    careers: "Careers / Apply",
+    contact: "Contact",
+    hours: "Estimated hours",
+    cost: "Estimated cost",
+    sqm: "Square meters"
+  },
+  es: {
+    tagline: "Limpieza profesional para hogares, Airbnbs, oficinas y post-construcción",
+    about: "Andara Group es una empresa de limpieza profesional en New Westminster, Vancouver y alrededores.",
+    mission: "Nuestra misión es ofrecer servicios de limpieza confiables y de alta calidad.",
+    vision: "Nuestra visión es ser la empresa de limpieza más confiable de British Columbia.",
+    services: "Servicios",
+    quote: "Cotización instantánea",
+    form: "Formulario de cliente",
+    booking: "Reservar servicio",
+    careers: "Carreras / Postúlate",
+    contact: "Contacto",
+    hours: "Horas estimadas",
+    cost: "Costo estimado",
+    sqm: "Metros cuadrados"
+  },
+  pt: {
+    tagline: "Limpeza profissional para casas, Airbnbs, escritórios e pós-construção",
+    about: "Andara Group é uma empresa de limpeza profissional em New Westminster.",
+    mission: "Nossa missão é oferecer serviços de limpeza confiáveis e de alta qualidade.",
+    vision: "Nossa visão é ser a empresa de limpeza mais confiável da Colúmbia Britânica.",
+    services: "Serviços",
+    quote: "Orçamento instantâneo",
+    form: "Formulário",
+    booking: "Agendar",
+    careers: "Carreiras",
+    contact: "Contato",
+    hours: "Horas estimadas",
+    cost: "Custo estimado",
+    sqm: "Metros quadrados"
+  },
+  hi: {
+    tagline: "घरों, Airbnb, कार्यालयों और निर्माण के बाद की पेशेवर सफाई",
+    about: "Andara Group न्यू वेस्टमिंस्टर में स्थित एक पेशेवर सफाई कंपनी है।",
+    mission: "हमारा मिशन उच्च गुणवत्ता वाली सफाई सेवाएं प्रदान करना है।",
+    vision: "हमारा लक्ष्य ब्रिटिश कोलंबिया की सबसे विश्वसनीय कंपनी बनना है।",
+    services: "सेवाएं",
+    quote: "तुरंत कोटेशन",
+    form: "फॉर्म",
+    booking: "बुक करें",
+    careers: "करियर",
+    contact: "संपर्क",
+    hours: "अनुमानित घंटे",
+    cost: "अनुमानित लागत",
+    sqm: "वर्ग मीटर"
+  },
+  pa: {
+    tagline: "ਘਰਾਂ, Airbnb, ਦਫਤਰਾਂ ਅਤੇ ਨਿਰਮਾਣ ਬਾਅਦ ਸਫਾਈ",
+    about: "Andara Group ਨਿਊ ਵੈਸਟਮਿੰਸਟਰ ਵਿੱਚ ਇੱਕ ਪ੍ਰੋਫੈਸ਼ਨਲ ਸਫਾਈ ਕੰਪਨੀ ਹੈ।",
+    mission: "ਸਾਡਾ ਮਿਸ਼ਨ ਉੱਚ ਗੁਣਵੱਤਾ ਸਫਾਈ ਸੇਵਾਵਾਂ ਪ੍ਰਦਾਨ ਕਰਨਾ ਹੈ।",
+    vision: "ਸਾਡਾ ਲਕਸ਼ ਸਭ ਤੋਂ ਭਰੋਸੇਯੋਗ ਕੰਪਨੀ ਬਣਨਾ ਹੈ।",
+    services: "ਸੇਵਾਵਾਂ",
+    quote: "ਤੁਰੰਤ ਕੋਟ",
+    form: "ਫਾਰਮ",
+    booking: "ਬੁੱਕ ਕਰੋ",
+    careers: "ਕਰੀਅਰ",
+    contact: "ਸੰਪਰਕ",
+    hours: "ਅੰਦਾਜ਼ਨ ਘੰਟੇ",
+    cost: "ਅੰਦਾਜ਼ਨ ਕੀਮਤ",
+    sqm: "ਵਰਗ ਮੀਟਰ"
+  },
+  zh: {
+    tagline: "家庭、Airbnb、办公室及装修后专业清洁",
+    about: "Andara Group 是一家位于新威斯敏斯特的专业清洁公司。",
+    mission: "我们的使命是提供高质量清洁服务。",
+    vision: "我们的愿景是成为最值得信赖的清洁公司。",
+    services: "服务",
+    quote: "即时报价",
+    form: "客户表单",
+    booking: "预约服务",
+    careers: "职业申请",
+    contact: "联系",
+    hours: "预计小时",
+    cost: "预计费用",
+    sqm: "平方米"
+  }
+};
+
+export default function AndaraGroup() {
+  const [lang, setLang] = useState("en");
+  const [sqm, setSqm] = useState(0);
+  const [chat, setChat] = useState([]);
+  const [msg, setMsg] = useState("");
+
+  const ratePerHour = 45;
+  const sqmPerHour = 20;
+  const travelFee = 20;
+
+  const hours = sqm / sqmPerHour;
+  const cost = hours * ratePerHour + travelFee;
+
+  const t = translations[lang];
+
+  useEffect(() => {
+    document.title = "Andara Group | Cleaning Services Vancouver";
+    const meta = document.querySelector("meta[name='description']");
+    if (meta) meta.setAttribute("content", "Professional cleaning services in Vancouver. Airbnb, post construction, residential and office cleaning.");
+  }, []);
+
+  const sendMessage = () => {
+    if (!msg) return;
+    const user = { role: "user", text: msg };
+    let bot = "";
+
+    if (msg.toLowerCase().includes("price")) bot = "$45/hour + $20 travel fee.";
+    else if (msg.toLowerCase().includes("book")) bot = "Use the booking section to schedule.";
+    else bot = "I can help you with pricing or booking.";
+
+    setChat([...chat, user, { role: "bot", text: bot }]);
+    setMsg("");
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-yellow-400 p-6">
+
+      {/* HEADER */}
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold">ANDARA GROUP</h1>
+        <select className="bg-black border p-2" onChange={(e) => setLang(e.target.value)}>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+          <option value="pt">PT</option>
+          <option value="hi">HI</option>
+          <option value="pa">PA</option>
+          <option value="zh">ZH</option>
+        </select>
+      </div>
+
+      <p className="mt-3">{t.tagline}</p>
+
+      {/* ABOUT */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>{t.about}</h2>
+        <p>{t.mission}</p>
+        <p>{t.vision}</p>
+      </CardContent></Card>
+
+      {/* QUOTE */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>🚀 {t.quote}</h2>
+        <input type="number" placeholder={t.sqm} className="w-full p-2 mt-2 bg-black border" onChange={(e)=>setSqm(Number(e.target.value))} />
+        <p>{t.hours}: {hours.toFixed(2)}</p>
+        <p>{t.cost}: ${cost.toFixed(2)}</p>
+        <p className="text-sm">Includes $20 travel fee</p>
+      </CardContent></Card>
+
+      {/* FORM */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>{t.form}</h2>
+        <input className="w-full p-2 mt-2 border bg-black" placeholder="Name" />
+        <input className="w-full p-2 mt-2 border bg-black" placeholder="Phone" />
+        <input className="w-full p-2 mt-2 border bg-black" placeholder="Address" />
+        <input className="w-full p-2 mt-2 border bg-black" placeholder="Service" />
+      </CardContent></Card>
+
+      {/* CHAT */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>🤖 Chat</h2>
+        <div className="h-40 overflow-auto border p-2">
+          {chat.map((c,i)=>(<p key={i} className={c.role==='user'?'text-right':'text-left'}>{c.text}</p>))}
+        </div>
+        <input className="w-full mt-2 p-2 bg-black border" value={msg} onChange={(e)=>setMsg(e.target.value)} />
+        <Button className="mt-2 w-full bg-yellow-400 text-black" onClick={sendMessage}>Send</Button>
+      </CardContent></Card>
+
+      {/* SERVICES */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>{t.services}</h2>
+        <ul className="list-disc ml-6">
+          <li>Airbnb Cleaning</li>
+          <li>Post Construction Cleaning</li>
+          <li>Residential Cleaning</li>
+          <li>Office Cleaning</li>
+        </ul>
+      </CardContent></Card>
+
+      {/* CONTACT */}
+      <Card className="mt-6 bg-black border-yellow-400"><CardContent>
+        <h2>{t.contact}</h2>
+        <p>📍 248 Sherbrooke Street, New Westminster</p>
+        <p>📞 WhatsApp: https://wa.me/12362344108</p>
+        <p>Facebook & Instagram connected</p>
+      </CardContent></Card>
+
+      {/* MAP */}
+      <iframe className="w-full h-64 mt-6" src="https://www.google.com/maps?q=248%20Sherbrooke%20Street%20New%20Westminster&output=embed" />
+
+    </div>
+  );
+}
